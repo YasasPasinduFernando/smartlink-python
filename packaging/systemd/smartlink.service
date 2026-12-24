@@ -1,0 +1,14 @@
+[Unit]
+Description=SmartLink Intelligent Network Manager
+After=NetworkManager.service graphical-session.target
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/smartlink --headless
+Restart=on-failure
+RestartSec=5
+Environment=SMARTLINK_DRY_RUN=1
+
+[Install]
+WantedBy=default.target

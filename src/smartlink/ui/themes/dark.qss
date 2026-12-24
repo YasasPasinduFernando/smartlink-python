@@ -1,0 +1,107 @@
+/* SmartLink dark theme — deep teal / charcoal, not purple-default */
+* {
+  font-family: "IBM Plex Sans", "Source Sans 3", "Noto Sans", sans-serif;
+  color: #e8eef2;
+}
+
+QMainWindow, QWidget#centralRoot {
+  background-color: #0e1518;
+}
+
+QWidget#sidebar {
+  background-color: #121b1f;
+  border-right: 1px solid #243238;
+}
+
+QLabel#brand {
+  font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #5ddea6;
+  letter-spacing: 0.5px;
+}
+
+QLabel#pageTitle {
+  font-family: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #f2f7f8;
+}
+
+QLabel#muted {
+  color: #8aa0a8;
+  font-size: 13px;
+}
+
+QPushButton {
+  background-color: #1a2a2f;
+  border: 1px solid #2f454c;
+  border-radius: 6px;
+  padding: 8px 14px;
+  color: #e8eef2;
+}
+
+QPushButton:hover {
+  background-color: #223740;
+  border-color: #5ddea6;
+}
+
+QPushButton#primary {
+  background-color: #1f6f56;
+  border-color: #5ddea6;
+  font-weight: 600;
+}
+
+QPushButton#primary:hover {
+  background-color: #258a69;
+}
+
+QPushButton#navButton {
+  text-align: left;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: transparent;
+}
+
+QPushButton#navButton:checked, QPushButton#navButton:hover {
+  background-color: #1a2f34;
+  color: #5ddea6;
+}
+
+QFrame#card {
+  background-color: #152126;
+  border: 1px solid #27383f;
+  border-radius: 10px;
+}
+
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
+  background-color: #0f181c;
+  border: 1px solid #2f454c;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+QTableWidget, QListWidget, QTreeWidget {
+  background-color: #10191d;
+  border: 1px solid #27383f;
+  border-radius: 8px;
+  gridline-color: #243238;
+}
+
+QHeaderView::section {
+  background-color: #152126;
+  border: none;
+  padding: 6px;
+  color: #8aa0a8;
+}
+
+QStatusBar {
+  background-color: #121b1f;
+  color: #8aa0a8;
+}
+
+QCheckBox::indicator {
+  width: 16px;
+  height: 16px;
+}

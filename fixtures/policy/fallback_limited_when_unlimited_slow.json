@@ -1,0 +1,27 @@
+{
+  "name": "fallback_limited_when_unlimited_slow",
+  "settings": {
+    "min_acceptable_mbps": 7.0,
+    "recovery_threshold_mbps": 10.0,
+    "preferred_target_mbps": 20.0,
+    "cooldown_seconds": 0.0,
+    "consecutive_low_samples": 3,
+    "consecutive_recovery_samples": 3
+  },
+  "profiles": [
+    {"id": "primary-unlimited", "name": "Primary Unlimited", "category": "unlimited", "priority": 10, "active": true},
+    {"id": "secondary-unlimited", "name": "Secondary Unlimited Wi-Fi", "category": "unlimited", "priority": 20, "active": false},
+    {"id": "limited-5g", "name": "Limited 5G", "category": "limited", "priority": 90, "active": false}
+  ],
+  "measurements": {
+    "primary-unlimited": {"download_mbps": 3.0, "latency_ms": 80.0, "reachability": "ok", "is_capacity_estimate": true},
+    "secondary-unlimited": {"download_mbps": 2.0, "latency_ms": 90.0, "reachability": "ok", "is_capacity_estimate": true},
+    "limited-5g": {"download_mbps": 150.0, "latency_ms": 18.0, "reachability": "ok", "is_capacity_estimate": true}
+  },
+  "engine": {
+    "paused": false,
+    "locked_connection_id": null,
+    "low_streak": {"primary-unlimited": 3}
+  },
+  "expect": {"action": "switch", "target_id": "limited-5g", "reason": "fallback_limited"}
+}

@@ -1,0 +1,49 @@
+{
+  "version": "0.4.1b1",
+  "mode": "simulation",
+  "gui": "not measured in this headless script (see notes)",
+  "daemon_like": {
+    "startup_ms": 108.57,
+    "rss_mb_after_start": 25.39,
+    "idle_cycle_ms_avg": 100.18,
+    "idle_cycle_ms_p95": 117.25,
+    "cpu_seconds_30_idle_cycles": 0.2694,
+    "rss_mb_after_idle": 25.42,
+    "test_bytes_consumed": 3900000
+  },
+  "switching_path": {
+    "cycle_ms_avg": 182.8,
+    "active_after": "limited-5g"
+  },
+  "multi_interface_sim": {
+    "cycle_ms_avg": 82.69,
+    "rss_mb": 25.47
+  },
+  "endurance_120_cycles": {
+    "rss_mb_start": 25.48,
+    "rss_mb_end": 25.59,
+    "rss_growth_mb": 0.11,
+    "db_bytes_start": 49152,
+    "db_bytes_end": 77824,
+    "db_growth_bytes": 28672,
+    "rows_after_prune": 360,
+    "pruned_now": 0
+  },
+  "monitoring_traffic_estimate": {
+    "unlimited_active_MB_per_hour": 3.855,
+    "unlimited_active_MB_per_day": 92.52,
+    "limited_minimize_MB_per_day": 0.216,
+    "notes": [
+      "Estimates assume configured capacity_sample_max_bytes per capacity cycle.",
+      "Live values depend on early-EOF from servers; may be lower.",
+      "GUI RSS not included; expect PySide6 to add tens of MB when open."
+    ]
+  },
+  "verification_class": {
+    "implemented": true,
+    "simulated_benchmarks": true,
+    "real_network_switching": false,
+    "real_gui_rss": false
+  },
+  "note": "No live NetworkManager mutations were performed."
+}

@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# Application data (never commit local state)
+*.db
+*.sqlite
+*.sqlite3
+/data/
+*.log
+/logs/
+logs/
+
+# Secrets / credentials / local network info
+.env
+.env.*
+!.env.example
+credentials.json
+secrets/
+*.pem
+*.key
+wifi_passwords*
+known_networks.local.*
+
+# OS
+.DS_Store
+Thumbs.db
+*~
+
+# Packaging
+*.deb
+*.rpm
+*.AppImage
+packaging/output/
+
+# Qt
+*.qmlc
+*.jsc
+moc_*.py
+ui_*.py

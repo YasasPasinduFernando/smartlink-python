@@ -89,6 +89,10 @@ QTableWidget, QListWidget, QTreeWidget {
   gridline-color: #243238;
 }
 
+QHeaderView {
+  background-color: #152126;
+}
+
 QHeaderView::section {
   background-color: #152126;
   border: none;
@@ -96,9 +100,37 @@ QHeaderView::section {
   color: #8aa0a8;
 }
 
+QTableCornerButton::section {
+  background-color: #152126;
+  border: none;
+}
+
 QStatusBar {
   background-color: #121b1f;
   color: #8aa0a8;
+}
+
+QMenu {
+  background-color: #152126;
+  border: 1px solid #27383f;
+  padding: 6px;
+}
+
+QMenu::item {
+  padding: 6px 18px;
+  border-radius: 4px;
+  color: #e8eef2;
+}
+
+QMenu::item:selected {
+  background-color: #1a2f34;
+  color: #5ddea6;
+}
+
+QMenu::separator {
+  height: 1px;
+  background-color: #243238;
+  margin: 4px 8px;
 }
 
 QCheckBox::indicator {

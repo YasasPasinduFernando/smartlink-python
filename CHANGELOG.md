@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.2-beta.1] — 2026-12-25 (`0.4.2b1`)
+
+### Fixed & Polished
+
+- **Dark theme visual fixes:** Styled `QHeaderView`, `QTableCornerButton::section`, and `QMenu` in `dark.qss` (fixes white table header corner and pale system tray menu discovered during visual QA).
+- **Fair multi-iteration benchmarks:** Fixed daemon status-path measurement (`$XDG_STATE_HOME/smartlink/status.json`); 5-run median startup is `285.15 ms`, idle `VmRSS` is `25.62 MiB`, `0.000%` idle CPU, offscreen PySide6 GUI `VmRSS` is `79.84 MiB`.
+- **Verified mock probe cap:** Confirmed `sample_http_download(..., max_bytes=128000)` consumes exactly `128,000` bytes against a 262 KB mock HTTP server.
+- **Screenshot pack:** Added real dark-themed system tray (`tray.png`) and populated fallback switch event in `analytics.png`.
+
 ## [0.4.1-beta.1] — 2026-12-25 (`0.4.1b1`)
 
 ### Security & Fixes

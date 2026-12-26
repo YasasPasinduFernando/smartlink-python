@@ -163,8 +163,12 @@ class SmartLinkController:
         )
 
     def _multi_interface(self, adapters: list) -> bool:
-        managed = [a for a in adapters if getattr(a, "is_managed_candidate", False)]
-        # Distinct non-wifi-p2p interfaces that can carry IP
+        managed = [
+            a
+            for a in adapters
+            if getattr(a, "is_managed_candidate", False) and getattr(a, "is_up", False)
+        ]
+        # Distinct UP non-wifi-p2p interfaces that can carry IP
         names = {a.name for a in managed}
         return len(names) >= 2
 

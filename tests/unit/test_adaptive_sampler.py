@@ -43,22 +43,21 @@ def test_payload_timing_used():
     payload = b"x" * 40_000
 
     class Resp:
+        status = 200
+
         def read(self, n):
             nonlocal payload
             chunk, payload = payload[:n], payload[n:]
             return chunk
 
-        def __enter__(self):
-            return self
+    conn = MagicMock()
+    conn.connect_latency_ms = 5.0
+    conn.getresponse.return_value = Resp()
 
-        def __exit__(self, *args):
-            return False
-
-    with (
-        patch("smartlink.monitoring.sampler.socket.socket") as sock_cls,
-        patch("smartlink.monitoring.sampler.urllib.request.urlopen", return_value=Resp()),
+    with patch(
+        "smartlink.monitoring.sampler._open_bound_connection",
+        return_value=(conn, "/__down", "speed.cloudflare.com:443"),
     ):
-        sock_cls.return_value = MagicMock()
         result = sample_http_download(max_bytes=40_000)
     assert result.download_mbps is not None
     assert result.payload_mbps is not None

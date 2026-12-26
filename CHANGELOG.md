@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.3-beta.1] — 2026-12-27 (`0.4.3b1`)
+
+### Fixed (Reported by Yash Parmar)
+
+- **Strict interface binding on throughput, captive-portal, and reachability probes:** Fixed a critical bug reported by **Yash Parmar** against `v0.4.2-beta.1` where `sample_http_download()` ignored the target interface via an unbound `urllib.request.urlopen()` call and `_preflight_latency()` / `probe_reachability()` silently suppressed `SO_BINDTODEVICE` errors — allowing nonexistent or standby Wi-Fi interfaces to receive the active hotspot's speed score while consuming metered data.
+- Replaced `urllib.request` with custom `http.client` bound connections (`_BoundHTTPConnection` / `_BoundHTTPSConnection`) supporting both **IPv4 and IPv6** and binding every socket strictly via `SO_BINDTODEVICE` with **zero silent fallback**.
+- Added `validate_interface()` to reject invalid, nonexistent, down (`IFF_UP` unset / `operstate` not `up`/`unknown`), and disconnected (`carrier == 0`) interfaces before opening any socket.
+- `check_captive_portal()` now binds strictly to the target interface and never follows redirects; `sample_http_download()` also rejects HTTP 3xx redirects as `CAPTIVE_PORTAL` and non-2xx statuses as `UNKNOWN` with 0 bytes consumed.
+- `QualityMonitor.sample_capacity()` now refuses live unbound probes (`interface=None`) and skips capacity sampling if the bound captive/reachability check returns any state other than `OK`.
+- `controller._multi_interface()` now counts only UP managed adapters, and `policy.can_capacity_probe()` requires a non-empty `interface` outside simulation mode.
+
+### Added
+
+- Isolated Linux network-namespace regression suite (`tests/unit/test_interface_binding.py`) verifying zero cross-interface leakage, `EPERM` fail-closed handling, IPv4 & IPv6 bound probes, metered link skip, redirect rejection, and VPN default-route detection.
+
 ## [0.4.2-beta.1] — 2026-12-25 (`0.4.2b1`)
 
 ### Fixed & Polished

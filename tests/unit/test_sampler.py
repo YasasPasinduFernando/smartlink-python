@@ -1,4 +1,4 @@
-"""HTTP sampler unit tests with mocks (no live network mutations)."""
+"""HTTP sampler unit tests with mocks and local servers (no live network mutations)."""
 
 from unittest.mock import MagicMock, patch
 
@@ -9,22 +9,24 @@ from smartlink.monitoring.sampler import check_captive_portal, sample_http_downl
 def test_captive_portal_204():
     resp = MagicMock()
     resp.status = 204
-    resp.__enter__.return_value = resp
-    resp.__exit__.return_value = False
-    opener = MagicMock()
-    opener.open.return_value = resp
-    with patch("smartlink.monitoring.sampler.urllib.request.build_opener", return_value=opener):
+    conn = MagicMock()
+    conn.getresponse.return_value = resp
+    with patch(
+        "smartlink.monitoring.sampler._open_bound_connection",
+        return_value=(conn, "/generate_204", "connectivitycheck.gstatic.com:80"),
+    ):
         assert check_captive_portal() == ReachabilityState.OK
 
 
 def test_captive_portal_redirect_body():
     resp = MagicMock()
     resp.status = 200
-    resp.__enter__.return_value = resp
-    resp.__exit__.return_value = False
-    opener = MagicMock()
-    opener.open.return_value = resp
-    with patch("smartlink.monitoring.sampler.urllib.request.build_opener", return_value=opener):
+    conn = MagicMock()
+    conn.getresponse.return_value = resp
+    with patch(
+        "smartlink.monitoring.sampler._open_bound_connection",
+        return_value=(conn, "/generate_204", "connectivitycheck.gstatic.com:80"),
+    ):
         assert check_captive_portal() == ReachabilityState.CAPTIVE_PORTAL
 
 
@@ -32,23 +34,21 @@ def test_sample_http_download_caps_bytes():
     payload = b"x" * 100_000
 
     class Resp:
+        status = 200
+
         def read(self, n):
             nonlocal payload
             chunk, payload = payload[:n], payload[n:]
             return chunk
 
-        def __enter__(self):
-            return self
+    conn = MagicMock()
+    conn.connect_latency_ms = 12.5
+    conn.getresponse.return_value = Resp()
 
-        def __exit__(self, *args):
-            return False
-
-    with (
-        patch("smartlink.monitoring.sampler.socket.socket") as sock_cls,
-        patch("smartlink.monitoring.sampler.urllib.request.urlopen", return_value=Resp()),
+    with patch(
+        "smartlink.monitoring.sampler._open_bound_connection",
+        return_value=(conn, "/__down", "speed.cloudflare.com:443"),
     ):
-        sock = MagicMock()
-        sock_cls.return_value = sock
         result = sample_http_download(max_bytes=50_000)
     assert result.reachability == ReachabilityState.OK
     assert result.bytes_consumed <= 50_000

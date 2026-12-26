@@ -21,12 +21,12 @@ def can_capacity_probe(
     if simulation:
         # Simulation engine has ground-truth per network without using host routing.
         return True
-    if active is None:
+    if active is None or not profile.interface:
         return False
     if profile.id == active.id:
         return True
-    # Different L3 interface that is up may be probed (USB tether + Wi-Fi).
-    return bool(multi_interface and profile.interface and active.interface and profile.interface != active.interface)
+    # Different L3 interface that is up may be probed (strictly bound via SO_BINDTODEVICE).
+    return bool(multi_interface and active.interface and profile.interface != active.interface)
 
 
 def inactive_placeholder(

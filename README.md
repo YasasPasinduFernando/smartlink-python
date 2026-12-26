@@ -2,7 +2,7 @@
 
 **Intelligent Network Manager for Linux** — prefer unlimited Wi-Fi when it meets your speed threshold, and fall back to metered/limited mobile data only when necessary.
 
-Current release: **`v0.4.2-beta.1`** (`0.4.2b1`, Python reference implementation + PySide6 desktop GUI & tray).
+Current release: **`v0.4.3-beta.1`** (`0.4.3b1`, Python reference implementation + PySide6 desktop GUI & tray).
 For the separate Rust + GTK4 rewrite, see [smartlink-rust](https://github.com/YasasPasinduFernando/smartlink-rust).
 
 > [!NOTE]
@@ -25,7 +25,8 @@ For the separate Rust + GTK4 rewrite, see [smartlink-rust](https://github.com/Ya
 - **Hardware-aware discovery:** detects Wi-Fi, Ethernet, USB tethering, and USB Wi-Fi adapters via sysfs without assuming multiple Wi-Fi radios.
 - **Intelligent switching:** hysteresis, consecutive-sample confirmation, cooldown (fresh-boot fix included), rollback, and trial candidates with backoff for single-radio hosts.
 - **Payload-timed capacity sampling:** excludes TLS/TCP setup with adaptive confirmation near configurable thresholds (verified exact `128,000 B` cap against mock HTTP server).
-- **Captive portal detection:** `generate_204`-style check with a no-redirect handler and strict `http`/`https` scheme validation (resolves Bandit `B310`).
+- **Strict interface-bound probing:** TCP reachability, captive-portal checks, and HTTP/HTTPS capacity samples validate the target interface via sysfs and bind strictly via `SO_BINDTODEVICE` (IPv4 & IPv6). Invalid, missing, down, disconnected (`carrier=0`), or unbindable interfaces **fail closed** with 0 bytes consumed and never leak through another route *(fix prompted by Yash Parmar's bug report on `v0.4.2-beta.1`)*. Hostname DNS resolution still uses the OS resolver; pass IP literals when strict per-interface DNS isolation is required.
+- **Captive portal detection:** `generate_204`-style check bound to the target interface with no redirect following and strict `http`/`https` scheme validation (resolves Bandit `B310`).
 - **Metered network awareness:** reads NetworkManager's `connection.metered` property (`yes` / `guess-yes`).
 - **VPN & standby-leak protection:** read-only `ip route`/`ip link` inspection pauses auto-switching while a VPN owns default routing.
 - **Daemon / GUI split:** `--daemon` and `--gui-only` operate independently via `$XDG_STATE_HOME/smartlink/status.json`.
@@ -62,6 +63,10 @@ smartlink --simulate
 smartlink --daemon --simulate &
 smartlink --gui-only
 ```
+
+## Credits
+
+Thanks to **Yash Parmar** for discovering and reporting the interface-binding throughput leak in `v0.4.2-beta.1`.
 
 ## License
 

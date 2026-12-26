@@ -17,7 +17,12 @@ from dataclasses import dataclass
 from smartlink.models.enums import ReachabilityState
 from smartlink.models.network import NetworkMeasurement
 from smartlink.models.settings import MonitoringSettings
-from smartlink.monitoring.sampler import adaptive_capacity_sample, check_captive_portal
+from smartlink.monitoring.sampler import (
+    adaptive_capacity_sample,
+    check_captive_portal,
+    connect_bound_socket,
+    validate_interface,
+)
 from smartlink.monitoring.stability import stability_score
 from smartlink.simulation.engine import SimulationEngine
 
@@ -130,33 +135,40 @@ class QualityMonitor:
         start = time.perf_counter()
         reachability = ReachabilityState.UNKNOWN
         latency_ms = None
-        try:
-            # Note: binding to interface requires elevated privileges on some kernels;
-            # we attempt SO_BINDTODEVICE best-effort and otherwise document limitation.
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(timeout)
-            if interface:
-                try:
-                    sock.setsockopt(
-                        socket.SOL_SOCKET,
-                        getattr(socket, "SO_BINDTODEVICE", 25),
-                        interface.encode() + b"\0",
+        note = "reachability probe (idle traffic is not capacity)"
+        if interface is not None:
+            ok, reason = validate_interface(interface)
+            if not ok:
+                return self.record(
+                    NetworkMeasurement(
+                        connection_id=connection_id,
+                        interface=interface,
+                        latency_ms=None,
+                        reachability=ReachabilityState.NO_ROUTE,
+                        is_capacity_estimate=False,
+                        bytes_consumed_by_test=0,
+                        notes=reason,
                     )
-                except OSError as exc:
-                    logger.debug("Could not bind probe to %s: %s", interface, exc)
-            sock.connect((host, port))
+                )
+        try:
+            sock = connect_bound_socket(host, port, interface=interface, timeout=timeout)
             latency_ms = (time.perf_counter() - start) * 1000.0
             reachability = ReachabilityState.OK
             sock.close()
         except TimeoutError:
             reachability = ReachabilityState.TIMEOUT
+            note = "reachability probe timed out"
+        except socket.gaierror as exc:
+            reachability = ReachabilityState.DNS_FAILURE
+            note = f"DNS failure: {exc}"
         except OSError as exc:
             msg = str(exc).lower()
             if "name or service" in msg or "dns" in msg:
                 reachability = ReachabilityState.DNS_FAILURE
             else:
                 reachability = ReachabilityState.NO_ROUTE
-            logger.debug("Reachability probe failed: %s", exc)
+            note = str(exc)
+            logger.debug("Reachability probe failed on %s: %s", interface, exc)
 
         return self.record(
             NetworkMeasurement(
@@ -166,6 +178,7 @@ class QualityMonitor:
                 reachability=reachability,
                 is_capacity_estimate=False,
                 bytes_consumed_by_test=0,
+                notes=note,
             )
         )
 
@@ -186,10 +199,40 @@ class QualityMonitor:
         if self.simulation is not None:
             return self.record(self.simulation.measure(connection_id))
 
-        # Captive portal check first (cheap); skip capacity on captive networks.
+        # Refuse live unbound capacity probes — always require a valid interface.
+        if not interface:
+            return self.record(
+                NetworkMeasurement(
+                    connection_id=connection_id,
+                    interface=interface,
+                    reachability=ReachabilityState.NO_ROUTE,
+                    is_capacity_estimate=False,
+                    bytes_consumed_by_test=0,
+                    notes="no network interface assigned; refusing unbound capacity probe",
+                )
+            )
+        ok, reason = validate_interface(interface)
+        if not ok:
+            return self.record(
+                NetworkMeasurement(
+                    connection_id=connection_id,
+                    interface=interface,
+                    reachability=ReachabilityState.NO_ROUTE,
+                    is_capacity_estimate=False,
+                    bytes_consumed_by_test=0,
+                    notes=reason,
+                )
+            )
+
+        # Captive portal check first (cheap, strictly bound); skip capacity unless OK.
         captive = check_captive_portal(interface=interface)
-        idle_rx, idle_tx = self._idle_rates(interface) if interface else (0.0, 0.0)
-        if captive == ReachabilityState.CAPTIVE_PORTAL:
+        idle_rx, idle_tx = self._idle_rates(interface)
+        if captive != ReachabilityState.OK:
+            detail = (
+                "captive portal detected; capacity sample skipped"
+                if captive == ReachabilityState.CAPTIVE_PORTAL
+                else f"captive/reachability check failed ({captive.value}); capacity sample skipped"
+            )
             return self.record(
                 NetworkMeasurement(
                     connection_id=connection_id,
@@ -199,7 +242,7 @@ class QualityMonitor:
                     idle_tx_mbps=idle_tx,
                     is_capacity_estimate=False,
                     bytes_consumed_by_test=0,
-                    notes="captive portal detected; capacity sample skipped",
+                    notes=detail,
                 )
             )
 
